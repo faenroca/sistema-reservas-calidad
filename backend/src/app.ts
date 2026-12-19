@@ -65,9 +65,10 @@ app.post("/api/reservas", async (req: Request, res: Response) => {
       cuposRestantes: validacion.cuposRestantes,
       reserva: insertRes.rows[0],
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     await client.query("ROLLBACK");
-    return res.status(400).json({ error: err.message });
+    const mensaje = err instanceof Error ? err.message : "Error interno del servidor";
+    return res.status(400).json({ error: mensaje });
   } finally {
     client.release();
   }
